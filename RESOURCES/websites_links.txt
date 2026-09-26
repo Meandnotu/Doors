@@ -1,0 +1,3 @@
+https://wiki.osdev.org/Real_Mode_OS_Warning
+https://wiki.osdev.org/Real_mode_assembly_I
+https://wiki.osdev.org/Tutorials
