@@ -14,6 +14,22 @@ start:
 
 bascule:
     cli
+
+    ; Activation de la ligne A20
+    .attente1:
+    in al, 0x64
+    test al, 2
+    jnz .attente1          ; attend que le contrôleur soit prêt (bit 2 = 0)
+    mov al, 0xD1
+    out 0x64, al
+
+    .attente2:
+    in al, 0x64
+    test al, 2
+    jnz .attente2 
+    mov al, 0xDF
+    out 0x60, al
+
     lgdt [gdt_descriptor]
     mov eax, cr0
     or eax, 0x1
@@ -71,5 +87,3 @@ message: db "Hello World", 0
 
 times 510-($-$$) db 0
 dw 0xAA55
-
-Voilà le fichier
