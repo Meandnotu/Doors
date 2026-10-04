@@ -11,3 +11,10 @@ September 30th, 2026:
 
 October 4th, 2026:
 - charge disk
+- Install WSL
+- Bridge between ASM and C
+- kernel.c
+- linker script
+- compile string
+- Modify the bootloader
+- 
