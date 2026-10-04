@@ -1,6 +1,9 @@
+September 26th, 2026:
 - install nasm and qemu
 - print Hello World
+September 28th, 2026:
 - turn into protect mode
 - create the GDT
+
 - made the A20 lines
 - charge disk
