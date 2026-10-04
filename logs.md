@@ -1,0 +1,6 @@
+- install nasm and qemu
+- print Hello World
+- turn into protect mode
+- create the GDT
+- made the A20 lines
+- chargé disk
