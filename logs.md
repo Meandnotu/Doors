@@ -3,4 +3,4 @@
 - turn into protect mode
 - create the GDT
 - made the A20 lines
-- chargé disk
+- charge disk
