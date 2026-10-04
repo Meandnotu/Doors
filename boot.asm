@@ -2,15 +2,32 @@
 [ORG 0x7C00]
 
 start:
+    push dx                ; on sauvegarde dl (numéro de disque, donné par le BIOS) pour plus tard
     mov si, message
 
 .boucle:
     lodsb
     cmp al, 0
-    je bascule
+    je charger_disque      ; une fois "Hello World" affiché, on va charger plus de secteurs
     mov ah, 0x0E
     int 0x10
     jmp .boucle
+
+charger_disque:
+    mov bx, 0
+    mov es, bx             ; es = 0
+    mov bx, 0x7E00         ; bx = 0x7E00 → adresse de destination = es:bx = 0x7E00
+
+    mov ah, 0x02           ; fonction BIOS : lire des secteurs
+    mov al, 5              ; lire 5 secteurs
+    mov ch, 0              ; cylindre 0
+    mov cl, 2              ; en partant du secteur 2 (juste après le bootloader)
+    mov dh, 0              ; tête 0
+    pop dx                 ; on récupère le numéro de disque sauvegardé au début
+
+    int 0x13               ; on appelle la lecture disque
+
+    jmp bascule            ; une fois la lecture faite, on continue vers la suite (A20, GDT, etc.)
 
 bascule:
     cli
