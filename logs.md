@@ -17,4 +17,3 @@ October 4th, 2026:
 - linker script
 - compile string
 - Modify the bootloader
-- 
