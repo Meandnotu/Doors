@@ -26,3 +26,4 @@ October 10th, 2026:
 - Added cld before using lodsb
 - Added disk read error check (jc) and tested it with an invalid sector count
 - Added volatile to the video pointer in kernel.c
+- Increased disk read to 20 sectors and added a kernel size check in the Makefile
