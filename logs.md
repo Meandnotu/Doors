@@ -21,3 +21,7 @@ October 4th, 2026:
 October 10th, 2026:
 - create a Makefile file
 - correct the cursor position
+- Fixed the dh/dx order before int 0x13 (pop dx, then mov dh, 0)
+- Initialized ds, es, ss and sp at the start of the bootloader
+- Added cld before using lodsb
+- Added disk read error check (jc) and tested it with an invalid sector count
