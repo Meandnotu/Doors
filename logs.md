@@ -17,3 +17,7 @@ October 4th, 2026:
 - linker script
 - compile string
 - Modify the bootloader
+
+October 10th, 2026:
+- create a Makefile file
+- correct the cursor position
