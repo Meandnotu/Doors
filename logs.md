@@ -25,3 +25,4 @@ October 10th, 2026:
 - Initialized ds, es, ss and sp at the start of the bootloader
 - Added cld before using lodsb
 - Added disk read error check (jc) and tested it with an invalid sector count
+- Added volatile to the video pointer in kernel.c
