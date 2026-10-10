@@ -28,3 +28,6 @@ October 10th, 2026:
 - Added volatile to the video pointer in kernel.c
 - Increased disk read to 20 sectors and added a kernel size check in the Makefile
 - Loaded fs and gs with the data selector in protected mode
+
+October 11th, 2026:
+- Fixed A20 comment (status register bit 1, not bit 2)
