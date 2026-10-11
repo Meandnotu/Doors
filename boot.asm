@@ -2,6 +2,15 @@
 [ORG 0x7C00]
 
 start:
+    mov ax, 0
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+    mov ss, ax
+    mov sp, 0x7C00
+    cld
+
     push dx                ; on sauvegarde dl (numéro de disque, donné par le BIOS) pour plus tard
     mov si, message
 
@@ -19,15 +28,18 @@ charger_disque:
     mov bx, 0x7E00         ; bx = 0x7E00 → adresse de destination = es:bx = 0x7E00
 
     mov ah, 0x02           ; fonction BIOS : lire des secteurs
-    mov al, 5              ; lire 5 secteurs
+    mov al, 20             ; lire 20 secteurs
     mov ch, 0              ; cylindre 0
     mov cl, 2              ; en partant du secteur 2 (juste après le bootloader)
-    mov dh, 0              ; tête 0
     pop dx                 ; on récupère le numéro de disque sauvegardé au début
+    mov dh, 0              ; tête 0
 
     int 0x13               ; on appelle la lecture disque
-
+    jc erreur_disque       ; si la lecture a échoué, on saute à erreur_disque
     jmp bascule            ; une fois la lecture faite, on continue vers la suite (A20, GDT, etc.)
+
+erreur_disque:
+    jmp $                  ; boucle infinie : le programme s'arrête là
 
 bascule:
     cli
@@ -36,7 +48,7 @@ bascule:
     .attente1:
     in al, 0x64
     test al, 2
-    jnz .attente1          ; attend que le contrôleur soit prêt (bit 2 = 0)
+    jnz .attente1          ; attend que le contrôleur soit prêt (bit 1 = 0)
     mov al, 0xD1
     out 0x64, al
 
@@ -59,19 +71,8 @@ protected_mode_start:
     mov ds, ax
     mov es, ax
     mov ss, ax
-    mov edi, 0xB8000
+    jmp 0x7E00
 
-.boucle32:
-    lodsb
-    cmp al, 0
-    je fin32
-    mov byte [edi], al
-    mov byte [edi+1], 0x0F
-    add edi, 2
-    jmp .boucle32
-
-fin32:
-    jmp $
 
 gdt_start:
 
