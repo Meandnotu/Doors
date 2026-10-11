@@ -1,6 +1,6 @@
-CC = i686-elf-gcc
-OBJCOPY = i686-elf-objcopy
-CFLAGS = -ffreestanding
+CC = i686-linux-gnu-gcc
+OBJCOPY = i686-linux-gnu-objcopy
+CFLAGS = -ffreestanding -fno-pie -fno-stack-protector
 
 all: disk.img
 
@@ -23,6 +23,7 @@ kernel.elf: boot.o kernel.o linker.ld
 # ELF -> binaire brut
 kernel.bin: kernel.elf
 	$(OBJCOPY) -O binary $< $@
+	@[ $$(stat -c %s $@) -le 10240 ] || (echo "Error, something wrong append" && false)
 
 # Image disque : bootloader suivi du noyau, complétée à 64 Ko
 # pour que le BIOS puisse lire les secteurs demandés
