@@ -8,10 +8,15 @@ static inline unsigned char inb(unsigned short port) {
     return val;
 }
 
+unsigned char keyboard_read(void){
+    while ((inb(0x64)&1)==0){
+    }
+    return inb(0x60);
+}
+
 static volatile char *video = (volatile char*) 0xB8000;
 static int ligne = 0;
 static int colonne = 0;
-
 
 void update_cursor(int pos) {
     outb(0x3D4, 0x0F);                          // registre : octet bas de la position
@@ -58,6 +63,25 @@ void putchar(char c) {
     update_cursor(ligne * 80 + colonne);
 }
 
+char keyboard_map[128]={
+    [0x10]='a',
+    [0x11]='z',
+    [0x1E]='q',
+    [0x1F]='s',
+    [0x20]='d',
+};
+
+void print_hex(unsigned char value){
+    char hex[]="0123456789ABCDEF";
+
+    putchar('0');
+    putchar('x');
+
+    putchar(hex[value >> 4]);
+    putchar(hex[value & 0x0F]);
+
+}
+
 void print(const char *s) {
     int i = 0;
     while (s[i] != 0) {
@@ -65,7 +89,6 @@ void print(const char *s) {
         i++;
     }
 }
-
 
 void kernel_main(void) {
     for (int i = 0; i < 4000; i += 2) {
@@ -76,7 +99,26 @@ void kernel_main(void) {
     print("Hello from C\n");
     print("Ligne deux\n");
 
-    for (int k = 0; k<30; k++){
-        print("ligne\n");
+    // for (int k = 0; k<30; k++){
+    //     print("ligne\n");
+    // }
+
+    while(1) {
+        unsigned char scancode = keyboard_read();
+
+        if (!(scancode & 0x80)){
+            char c = keyboard_map[scancode];
+
+            if (c != 0){
+                putchar(c);
+            }
+
+        // } else{
+        //     print_hex(scancode);
+        //     putchar(' ');
+        // }
+        
+        }
     }
 }
+
