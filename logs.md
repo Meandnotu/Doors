@@ -33,3 +33,11 @@ October 11th, 2026:
 - Fixed A20 comment (status register bit 1, not bit 2)
 - Added putchar(), print() and screen scrolling in kernel.c
 - Moved to Debian on WSL, using i686-linux-gnu-gcc
+
+November 22, 2026:
+- Implemented VGA text-mode output, cursor management and scrolling.
+- Created hexadecimal output with print_hexa().
+- Implemented PS/2 keyboard input through port polling.
+- Tested keyboard scancodes in QEMU with AZERTY layout.
+- Started designing scancode-to-character mapping tables.
+- Planned Shift handling for uppercase characters.
