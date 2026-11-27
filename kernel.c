@@ -186,7 +186,7 @@ void kernel_main(void) {
         video[i + 1] = 0x0F;
     }
 
-    print("Hello this is Doors\n");
+    print("Hello, this is Doors\n");
     print("My own OS\n\n");
     print(">>");
     prompt_col = colonne;
