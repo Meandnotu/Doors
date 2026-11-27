@@ -159,13 +159,6 @@ void kernel_main(void) {
     while(1) {
         unsigned char scancode = keyboard_read();
 
-        if (!(scancode & 0x80)){
-            char c = keyboard_map[scancode];
-
-            if (c != 0){
-                putchar(c);
-            }
-
         if (scancode == 0x2A) {
             shift_left = 1;
         }
@@ -182,11 +175,22 @@ void kernel_main(void) {
             shift_right = 0;
         }
 
+        if (scancode & 0x80) {
+            continue;
+        }
+
+        char c;
+
         if (shift_left || shift_right) {
             c = keyboard_map_shift[scancode];
         } else {
             c = keyboard_map[scancode];
         }
+
+        if (c != 0){
+            putchar(c);
+        }
+
         // } else{
         //     print_hex(scancode);
         //     putchar(' ');
@@ -194,5 +198,4 @@ void kernel_main(void) {
         
         }
     }
-}
 
