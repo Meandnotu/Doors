@@ -155,6 +155,8 @@ void kernel_main(void) {
 
     int shift_left = 0;
     int shift_right = 0;
+    int caps_lock = 0;
+    char c;
 
     while(1) {
         unsigned char scancode = keyboard_read();
@@ -179,9 +181,14 @@ void kernel_main(void) {
             continue;
         }
 
-        char c;
+        if (scancode == 0x3A) {
+            caps_lock = !caps_lock;
+            continue;
+        }
 
-        if (shift_left || shift_right) {
+        int uppercase = caps_lock ^(shift_left || shift_right);
+
+        if (uppercase) {
             c = keyboard_map_shift[scancode];
         } else {
             c = keyboard_map[scancode];
