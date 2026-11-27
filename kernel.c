@@ -185,18 +185,18 @@ void kernel_main(void) {
         video[i + 1] = 0x0F;
     }
 
+    int prompt_col = 0;
+
     print("Hello this is Doors\n");
     print("My own OS\n");
     print(">>");
-
-    // for (int k = 0; k<30; k++){
-    //     print("ligne\n");
-    // }
+    prompt_col = colonne;
 
     int shift_left = 0;
     int shift_right = 0;
     int caps_lock = 0;
     char c;
+    
     keyboard_set_leds(0x00);
 
     while(1) {
@@ -242,12 +242,6 @@ void kernel_main(void) {
         if (c != 0){
             putchar(c);
         }
-
-        // } else{
-        //     print_hex(scancode);
-        //     putchar(' ');
-        // }
-        
-        }
     }
+}
 
