@@ -8,6 +8,31 @@ static inline unsigned char inb(unsigned short port) {
     return val;
 }
 
+void keyboard_wait_write(void){
+    while(inb(0x64)&0x02){
+    }
+}
+
+void keyboard_set_leds(unsigned char leds){
+    //Demander le modification des LED
+    keyboard_wait_write();
+    outb(0x60, 0xED);
+
+    //Attendre l'acquittement du clavier
+    while (!(inb(0x64) & 0x01)){
+    }
+
+    unsigned char response = inb(0x60);
+
+    if (response != 0xFA){
+        return;
+    }
+
+    //Envoyer le nouvel état des LED
+    keyboard_wait_write();
+    outb(0x60, leds);
+}
+
 unsigned char keyboard_read(void){
     while ((inb(0x64)&1)==0){
     }
@@ -183,10 +208,11 @@ void kernel_main(void) {
 
         if (scancode == 0x3A) {
             caps_lock = !caps_lock;
+            keyboard_set_leds(caps_lock ? 0x04 : 0x00);
             continue;
         }
 
-        int uppercase = caps_lock ^(shift_left || shift_right);
+        int uppercase = caps_lock ^ (shift_left || shift_right);
 
         if (uppercase) {
             c = keyboard_map_shift[scancode];
