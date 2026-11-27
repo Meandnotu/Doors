@@ -182,6 +182,7 @@ void kernel_main(void) {
     int shift_right = 0;
     int caps_lock = 0;
     char c;
+    keyboard_set_leds(0x00);
 
     while(1) {
         unsigned char scancode = keyboard_read();
@@ -213,6 +214,8 @@ void kernel_main(void) {
         }
 
         int uppercase = caps_lock ^ (shift_left || shift_right);
+
+
 
         if (uppercase) {
             c = keyboard_map_shift[scancode];
