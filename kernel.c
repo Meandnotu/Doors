@@ -108,9 +108,6 @@ void print(const char *s) {
 }
 
 void delete_char(void){
-    print_hex(ligne);
-    putchar(':');
-    print_hex(colonne);
     if (colonne > 0) {
         colonne--;
 
@@ -119,7 +116,7 @@ void delete_char(void){
         video[offset] = ' ';
         video[offset + 1] = 0x0F;
 
-        update_cursor(ligne * colonne + colonne);
+        update_cursor(ligne * 80 + colonne);
     }
 }
 
