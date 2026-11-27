@@ -187,7 +187,7 @@ void kernel_main(void) {
     }
 
     print("Hello this is Doors\n");
-    print("My own OS\n");
+    print("My own OS\n\n");
     print(">>");
     prompt_col = colonne;
 
@@ -224,7 +224,6 @@ void kernel_main(void) {
         if (scancode == 0x3A) {
             caps_lock = !caps_lock;
             keyboard_set_leds(caps_lock ? 0x04 : 0x00);
-            print(caps_lock ? "CAPS ON":"CAPS OFF");
             continue;
         }
 
