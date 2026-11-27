@@ -210,6 +210,7 @@ void kernel_main(void) {
         if (scancode == 0x3A) {
             caps_lock = !caps_lock;
             keyboard_set_leds(caps_lock ? 0x04 : 0x00);
+            print(caps_lock ? "CAPS ON":"CAPS OFF");
             continue;
         }
 
