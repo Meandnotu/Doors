@@ -88,6 +88,19 @@ void putchar(char c) {
     update_cursor(ligne * 80 + colonne);
 }
 
+void delete_char(void){
+    if (colonne > 0) {
+        colonne--;
+
+        int offset = (ligne * 80 + colonne) * 2;
+
+        video[offset] = ' ';
+        video[offset + 1] = 0x0F;
+
+        update_cursor(ligne * colonne + colonne);
+    }
+}
+
 char keyboard_map[128]={
     [0x10]='a',
     [0x11]='z',
@@ -187,26 +200,26 @@ void kernel_main(void) {
     while(1) {
         unsigned char scancode = keyboard_read();
 
+        //Touches spéciales
         if (scancode == 0x2A) {
             shift_left = 1;
         }
-
         if (scancode == 0xAA) {
             shift_left = 0;
         }
-
         if (scancode == 0x36) {
             shift_right = 1;
         }
-
         if (scancode == 0xB6) {
             shift_right = 0;
         }
-
+        if (scancode == 0x0E){
+            delete_char();
+            continue;
+        }
         if (scancode & 0x80) {
             continue;
         }
-
         if (scancode == 0x3A) {
             caps_lock = !caps_lock;
             keyboard_set_leds(caps_lock ? 0x04 : 0x00);
