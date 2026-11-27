@@ -65,6 +65,25 @@ void scroll(void) {
     ligne = 24;
 }
 
+void print_hex(unsigned char value){
+    char hex[]="0123456789ABCDEF";
+
+    putchar('0');
+    putchar('x');
+
+    putchar(hex[value >> 4]);
+    putchar(hex[value & 0x0F]);
+
+}
+
+void print(const char *s) {
+    int i = 0;
+    while (s[i] != 0) {
+        putchar(s[i]);
+        i++;
+    }
+}
+
 void putchar(char c) {
     if (c == '\n') {
         colonne = 0;
@@ -162,24 +181,6 @@ char keyboard_map_shift[128] = {
     [0x31]='N'
 };
 
-void print_hex(unsigned char value){
-    char hex[]="0123456789ABCDEF";
-
-    putchar('0');
-    putchar('x');
-
-    putchar(hex[value >> 4]);
-    putchar(hex[value & 0x0F]);
-
-}
-
-void print(const char *s) {
-    int i = 0;
-    while (s[i] != 0) {
-        putchar(s[i]);
-        i++;
-    }
-}
 
 void kernel_main(void) {
     for (int i = 0; i < 4000; i += 2) {
