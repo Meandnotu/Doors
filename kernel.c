@@ -89,6 +89,9 @@ void putchar(char c) {
 }
 
 void delete_char(void){
+    print_hex(ligne);
+    putchar(':');
+    print_hex(colonne);
     if (colonne > 0) {
         colonne--;
 
