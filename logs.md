@@ -41,3 +41,13 @@ November 22, 2026:
 - Tested keyboard scancodes in QEMU with AZERTY layout.
 - Started designing scancode-to-character mapping tables.
 - Planned Shift handling for uppercase characters.
+
+November 27, 2026
+- Continued development of the keyboard input system in kernel.c.
+- Implemented and tested PS/2 keyboard input handling.
+- Configured AZERTY keyboard mapping and Shift handling.
+- Implemented Caps Lock toggling and keyboard LED synchronization.
+- Fixed Backspace cursor positioning and character deletion.
+- Identified a limitation with Backspace being able to erase the shell prompt (>> ).
+- Started implementing prompt protection using a global prompt_col variable.
+- Worked on making delete_char() respect the start of user input rather than allowing deletion of the prompt.
