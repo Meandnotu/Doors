@@ -71,6 +71,14 @@ char keyboard_map[128]={
     [0x20]='d',
 };
 
+char keyboard_map_shift[128] = {
+    [0x10] = 'A',
+    [0x11] = 'Z',
+    [0x1E] = 'Q',
+    [0x1F] = 'S',
+    [0x20] = 'D'
+};
+
 void print_hex(unsigned char value){
     char hex[]="0123456789ABCDEF";
 
@@ -103,6 +111,9 @@ void kernel_main(void) {
     //     print("ligne\n");
     // }
 
+    int shift_left = 0;
+    int shift_right = 0;
+
     while(1) {
         unsigned char scancode = keyboard_read();
 
@@ -113,6 +124,27 @@ void kernel_main(void) {
                 putchar(c);
             }
 
+        if (scancode == 0x2A) {
+            shift_left = 1;
+        }
+
+        if (scancode == 0xAA) {
+            shift_left = 0;
+        }
+
+        if (scancode == 0x36) {
+            shift_right = 1;
+        }
+
+        if (scancode == 0xB6) {
+            shift_right = 0;
+        }
+
+        if (shift_left || shift_right) {
+            c = keyboard_map_shift[scancode];
+        } else {
+            c = keyboard_map[scancode];
+        }
         // } else{
         //     print_hex(scancode);
         //     putchar(' ');
