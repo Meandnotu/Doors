@@ -187,6 +187,7 @@ void kernel_main(void) {
 
     print("Hello this is Doors\n");
     print("My own OS\n");
+    print(">>");
 
     // for (int k = 0; k<30; k++){
     //     print("ligne\n");
@@ -239,7 +240,6 @@ void kernel_main(void) {
         }
 
         if (c != 0){
-            print(">>");
             putchar(c);
         }
 
