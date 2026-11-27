@@ -185,8 +185,8 @@ void kernel_main(void) {
         video[i + 1] = 0x0F;
     }
 
-    print("Hello from C\n");
-    print("Ligne deux\n");
+    print("Hello this is Doors\n");
+    print("My own OS\n");
 
     // for (int k = 0; k<30; k++){
     //     print("ligne\n");
@@ -239,6 +239,7 @@ void kernel_main(void) {
         }
 
         if (c != 0){
+            print(">>");
             putchar(c);
         }
 
