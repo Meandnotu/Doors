@@ -42,6 +42,7 @@ unsigned char keyboard_read(void){
 static volatile char *video = (volatile char*) 0xB8000;
 static int ligne = 0;
 static int colonne = 0;
+int prompt_col = 0;
 
 void update_cursor(int pos) {
     outb(0x3D4, 0x0F);                          // registre : octet bas de la position
@@ -108,7 +109,7 @@ void print(const char *s) {
 }
 
 void delete_char(void){
-    if (colonne > 0) {
+    if (colonne > prompt_col) {
         colonne--;
 
         int offset = (ligne * 80 + colonne) * 2;
@@ -184,8 +185,6 @@ void kernel_main(void) {
         video[i] = ' ';
         video[i + 1] = 0x0F;
     }
-
-    int prompt_col = 0;
 
     print("Hello this is Doors\n");
     print("My own OS\n");
