@@ -199,7 +199,7 @@ unsigned char keyboard_map_shift[128] = {
     [0x2E]='C',
     [0x2F]='V',
     [0x30]='B',
-    [0x31]='N'
+    [0x31]='N',
 
     //Special charactère
     [0x02]= '1',
