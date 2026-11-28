@@ -1,6 +1,6 @@
 CC = i686-linux-gnu-gcc
 OBJCOPY = i686-linux-gnu-objcopy
-CFLAGS = -ffreestanding -fno-pie -fno-stack-protector
+CFLAGS = -std=gnu99 -ffreestanding -fno-pie -fno-stack-protector
 
 all: disk.img
 
