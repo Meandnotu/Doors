@@ -147,7 +147,12 @@ char keyboard_map[128]={
     [0x2E]='c',
     [0x2F]='v',
     [0x30]='b',
-    [0x31]='n'
+    [0x31]='n',
+
+    //Special charactère
+    [0x02]='&',
+    // [0x03]='é',
+    [0x04]='"'
 };
 
 char keyboard_map_shift[128] = {
@@ -188,6 +193,8 @@ void kernel_main(void) {
 
     print("Hello, this is Doors\n");
     print("My own OS\n\n");
+    print_hex(0xC3);
+    print_hex(0xA9);
     print(">>");
     prompt_col = colonne;
 
