@@ -121,7 +121,7 @@ void delete_char(void){
     }
 }
 
-char keyboard_map[128]={
+unsigned char keyboard_map[128]={
     [0x10]='a',
     [0x11]='z',
     [0x12]='e',
@@ -151,11 +151,11 @@ char keyboard_map[128]={
 
     //Special charactère
     [0x02]='&',
-    // [0x03]='é',
+    [0x03]=0x82,
     [0x04]='"'
 };
 
-char keyboard_map_shift[128] = {
+unsigned char keyboard_map_shift[128] = {
     [0x10]='A',
     [0x11]='Z',
     [0x12]='E',
@@ -193,8 +193,6 @@ void kernel_main(void) {
 
     print("Hello, this is Doors\n");
     print("My own OS\n\n");
-    print_hex(0xC3);
-    print_hex(0xA9);
     print(">>");
     prompt_col = colonne;
 
