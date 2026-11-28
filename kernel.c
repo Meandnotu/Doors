@@ -266,6 +266,8 @@ void kernel_main(void) {
         if (scancode & 0x80) {
             continue;
         }
+        print_hex(scancode);
+        putchar(' ');
         if (scancode == 0x3A) {
             caps_lock = !caps_lock;
             keyboard_set_leds(caps_lock ? 0x04 : 0x00);
