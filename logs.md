@@ -51,3 +51,10 @@ November 27, 2026
 - Identified a limitation with Backspace being able to erase the shell prompt (>> ).
 - Started implementing prompt protection using a global prompt_col variable.
 - Worked on making delete_char() respect the start of user input rather than allowing deletion of the prompt.
+
+November 28, 2026
+- Continued implementing PS/2 keyboard input handling.
+- Expanded the AZERTY keyboard mapping with special characters and symbols.
+- Added CP437 character codes for non-ASCII characters, including °, ¨, £, µ, and §.
+- Worked on Shift-dependent character mappings and keyboard layout consistency.
+- Continued debugging and refining the keyboard scancode table.
