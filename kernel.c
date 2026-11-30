@@ -221,7 +221,7 @@ unsigned char keyboard_map_shift[128] = {
     [0x32]='?',
     [0x33]='.',
     [0x34]='/',
-    [0x35]=0xF5,
+    [0x35]=0xF5, //§
 };
 
 
@@ -239,7 +239,7 @@ void kernel_main(void) {
     int shift_left = 0;
     int shift_right = 0;
     int caps_lock = 0;
-    char c;
+    unsigned char c;
     
     keyboard_set_leds(0x00);
 
