@@ -265,6 +265,12 @@ void kernel_main(void) {
             delete_char();
             continue;
         }
+        if (scancode == 0x9A) {
+            print("TOUCHE 1A DETECTEE\n");
+        }
+        if (scancode == 0xB5) {
+            print("TOUCHE 35 DETECTEE\n");
+        }
         if (scancode & 0x80) {
             continue;
         }
