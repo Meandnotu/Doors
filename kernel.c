@@ -243,10 +243,12 @@ void kernel_main(void) {
     
     keyboard_set_leds(0x00);
 
+    putchar(0xEF);
+    putchar(' ');
+    putchar(0xF5);
+
     while(1) {
         unsigned char scancode = keyboard_read();
-        print_hex(scancode);
-        putchar(' ');
 
         //Touches spéciales
         if (scancode == 0x2A) {
@@ -264,12 +266,6 @@ void kernel_main(void) {
         if (scancode == 0x0E){
             delete_char();
             continue;
-        }
-        if (scancode == 0x9A) {
-            print("TOUCHE 1A DETECTEE\n");
-        }
-        if (scancode == 0xB5) {
-            print("TOUCHE 35 DETECTEE\n");
         }
         if (scancode & 0x80) {
             continue;
