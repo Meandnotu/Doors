@@ -243,10 +243,6 @@ void kernel_main(void) {
     
     keyboard_set_leds(0x00);
 
-    putchar(0xEF);
-    putchar(' ');
-    putchar(0xF5);
-
     while(1) {
         unsigned char scancode = keyboard_read();
 
