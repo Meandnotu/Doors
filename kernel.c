@@ -245,6 +245,8 @@ void kernel_main(void) {
 
     while(1) {
         unsigned char scancode = keyboard_read();
+        print_hex(scancode);
+        putchar(' ');
 
         //Touches spéciales
         if (scancode == 0x2A) {
