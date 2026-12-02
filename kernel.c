@@ -253,6 +253,9 @@ void kernel_main(void) {
     putchar(0x82);
     putchar(0x81);
     putchar(0x87);
+    putchar('\n');
+    putchar(0xA8);
+    putchar(0xA7);
 
     while(1) {
         unsigned char scancode = keyboard_read();
