@@ -273,6 +273,12 @@ void kernel_main(void) {
             keyboard_set_leds(caps_lock ? 0x04 : 0x00);
             continue;
         }
+        if (scancode == 0x39)
+        {
+            print(' ');
+            continue;
+        }
+        
 
         int uppercase = caps_lock ^ (shift_left || shift_right);
 
