@@ -241,6 +241,13 @@ void kernel_main(void) {
     
     keyboard_set_leds(0x00);
 
+    for (int i = 0; i < 256; i++) {
+            print_hex(i);
+            putchar(':');
+            putchar(i);
+            putchar(' ');
+        }
+
     while(1) {
         unsigned char scancode = keyboard_read();
 
@@ -275,12 +282,6 @@ void kernel_main(void) {
             continue;
         }
         
-        for (int i = 0; i < 256; i++) {
-            print_hex(i);
-            putchar(':');
-            putchar(i);
-            putchar(' ');
-        }
 
         int uppercase = caps_lock ^ (shift_left || shift_right);
 
