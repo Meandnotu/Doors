@@ -66,7 +66,7 @@ void scroll(void) {
     ligne = 24;
 }
 
-void putchar(char c) {
+void putchar(unsigned char c) {
     if (c == '\n') {
         colonne = 0;
         ligne++;
@@ -103,7 +103,7 @@ void print_hex(unsigned char value){
 void print(const char *s) {
     int i = 0;
     while (s[i] != 0) {
-        putchar(s[i]);
+        putchar((unsigned char) s[i]);
         i++;
     }
 }
