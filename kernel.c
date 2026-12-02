@@ -172,7 +172,6 @@ unsigned char keyboard_map[128]={
     [0x35]='!',
 
 };
-
 unsigned char keyboard_map_shift[128] = {
     [0x10]='A',
     [0x11]='Z',
@@ -224,7 +223,6 @@ unsigned char keyboard_map_shift[128] = {
     [0x35]=0xF5, //§
 };
 
-
 void kernel_main(void) {
     for (int i = 0; i < 4000; i += 2) {
         video[i] = ' ';
@@ -273,7 +271,7 @@ void kernel_main(void) {
         }
         if (scancode == 0x39)
         {
-            print(' ');
+            print(" ");
             continue;
         }
         
