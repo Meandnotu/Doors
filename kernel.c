@@ -248,7 +248,7 @@ void kernel_main(void) {
     //         putchar(' ');
     //     }
 
-    print("DOORS TEST");
+    // print("DOORS TEST");
 
     while(1) {
         unsigned char scancode = keyboard_read();
