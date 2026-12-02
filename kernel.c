@@ -250,6 +250,10 @@ void kernel_main(void) {
 
     // print("DOORS TEST");
 
+    putchar(0x82);
+    putchar(0x81);
+    putchar(0x87);
+
     while(1) {
         unsigned char scancode = keyboard_read();
 
