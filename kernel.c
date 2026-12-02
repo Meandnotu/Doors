@@ -241,12 +241,14 @@ void kernel_main(void) {
     
     keyboard_set_leds(0x00);
 
-    for (int i = 0; i < 256; i++) {
-            print_hex(i);
-            putchar(':');
-            putchar(i);
-            putchar(' ');
-        }
+    // for (int i = 0; i < 256; i++) {
+    //         print_hex(i);
+    //         putchar(':');
+    //         putchar(i);
+    //         putchar(' ');
+    //     }
+
+    print("DOORS TEST");
 
     while(1) {
         unsigned char scancode = keyboard_read();
