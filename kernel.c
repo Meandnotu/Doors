@@ -8,6 +8,22 @@ static inline unsigned char inb(unsigned short port) {
     return val;
 }
 
+// Écriture dans les registres VGA
+
+void vga_write_register(unsigned short port, unsigned char index, unsigned char value) {
+    outb(port, index);
+    outb(port + 1, value);
+}
+void vga_load_glyph(unsigned char index, const unsigned char *glyph){
+    unsigned char old_seq2;
+    unsigned char old_seq4;
+
+    unsigned char old_gc4;
+    unsigned char old_gc5;
+    unsigned char old_gc6;
+}
+
+
 void keyboard_wait_write(void){
     while(inb(0x64)&0x02){
     }
@@ -38,6 +54,8 @@ unsigned char keyboard_read(void){
     }
     return inb(0x60);
 }
+
+
 
 static volatile char *video = (volatile char*) 0xB8000;
 static int ligne = 0;
@@ -120,6 +138,26 @@ void delete_char(void){
         update_cursor(ligne * 80 + colonne);
     }
 }
+
+//Symbols
+unsigned char diaeresis[16] = {
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x24,
+    0x24,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x00
+};
 
 unsigned char keyboard_map[128]={
     [0x10]='a',
