@@ -55,8 +55,6 @@ unsigned char keyboard_read(void){
     return inb(0x60);
 }
 
-
-
 static volatile char *video = (volatile char*) 0xB8000;
 static int ligne = 0;
 static int colonne = 0;
