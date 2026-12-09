@@ -22,6 +22,17 @@ cd Doors
 make run
 ```
 
+## État d'avancement et fonctionnalités actuelles
+Le projet est en cours de développement actif. Les briques fondamentales d'entrée/sortie (I/O) sont fonctionnelles :
+- **Amorçage système :** Démarrage et passage au code noyau en C via Assembleur.
+- **Affichage console :** Écriture directe à l'écran sans bibliothèque standard.
+- **Gestion du clavier :** Capture des frappes clavier et affichage interactif des caractères saisis en temps réel.
+
+## Prochaines étapes (Roadmap)
+- [ ] Stockage de la saisie dans un tampon mémoire (*input buffer*) jusqu'à l'appui sur la touche `Entrée`.
+- [ ] Implémentation d'un analyseur lexical (*parser*) pour reconnaître les mots-clés.
+- [ ] Ajout des premières commandes système (`help`, `clear`, `info`).
+
 ## Démarche et outils utilisés
 - **Langages :** C (noyau et logique du shell), Assembleur (amorçage).
 - **Environnement :** Linux, compilation croisée / émulation (QEMU).
