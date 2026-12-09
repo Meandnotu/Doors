@@ -17,7 +17,7 @@
 ## Compilation et exécution
 
 ```bash
-git clone https://github.com
+git clone https://github.com/Meandnotu/Doors.git
 cd Doors
 make run
 ```
