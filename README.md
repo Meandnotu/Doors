@@ -30,3 +30,7 @@ make run
 ## Améliorations prévues
 - Ajout de nouvelles commandes système et gestion basique de la mémoire.
 - Documentation détaillée de l'architecture des fichiers.
+
+## Image la plus récente
+![Interface du shell Doors](SCREENSHOTS/Capture d'écran 2026-12-09 081945.png)
+
