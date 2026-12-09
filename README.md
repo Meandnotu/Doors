@@ -1,4 +1,5 @@
 # Doors
+par Gabriel JOUROUNOV
 
 **Doors** est un système d'exploitation minimaliste développé de zéro à but pédagogique, articulé autour d'un interpréteur de commandes (shell) écrit en langage **C** et d'une couche d'amorçage en **Assembleur**.
 
