@@ -32,5 +32,5 @@ make run
 - Documentation détaillée de l'architecture des fichiers.
 
 ## Image la plus récente
-![Interface du shell Doors](SCREENSHOTS/Capture d'écran 2026-12-09 081945.png)
+![Interface du shell Doors](SCREENSHOTS/Capture_d_ecran_2026-12-09_081945.png)
 
