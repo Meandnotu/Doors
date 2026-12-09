@@ -15,7 +15,6 @@
 - **Affichage console :** Gestion directe de l'affichage texte à l'écran.
 
 ## Compilation et exécution
-*(Adaptez ces commandes selon votre Makefile ou vos scripts)*
 
 ```bash
 git clone https://github.com
