@@ -56,22 +56,18 @@ afficher:
 message_edd: db "EDD non disponible", 0
 
 charger_disque:
-    mov bx, 0
-    mov es, bx             ; es = 0
-    mov bx, 0x7E00         ; bx = 0x7E00 → adresse de destination = es:bx = 0x7E00
+    pop dx                 ; Récupération du numéro de disque BIOS
 
-    mov ah, 0x02           ; fonction BIOS : lire des secteurs
-    mov al, 20             ; lire 20 secteurs
-    mov ch, 0              ; cylindre 0
-    mov cl, 2              ; en partant du secteur 2 (juste après le bootloader)
-    pop dx                 ; on récupère le numéro de disque sauvegardé au début
-    mov dh, 0              ; tête 0
+    mov si, dap            ; Adresse du paquet DAP
+    mov ah, 0x42           ; Fonction BIOS : lecture LBA
+    int 0x13               ; Lecture du disque
 
-    int 0x13               ; on appelle la lecture disque
-    jc erreur_disque       ; si la lecture a échoué, on saute à erreur_disque
-    jmp bascule            ; une fois la lecture faite, on continue vers la suite (A20, GDT, etc.)
+    jc erreur_disque       ; Erreur si la lecture échoue
+    jmp bascule
 
 erreur_disque:
+    mov si, message_erreur
+    call afficher
     jmp $                  ; boucle infinie : le programme s'arrête là
 
 bascule:
@@ -135,6 +131,16 @@ gdt_descriptor:
     dd gdt_start
 
 message: db "Hello World", 0
+message_erreur: db "Erreur lors de la lecture du disque", 0
+
+align 4
+dap:
+    db 0x10             ; Taille du paquet (16 octets)
+    db 0x00             ; Réservé
+    dw 20               ; Nombre de secteurs à lire
+    dw 0x7E00           ; Offset de destination
+    dw 0x0000           ; Segment de destination
+    dq 1                ; LBA de départ
 
 times 510-($-$$) db 0
 dw 0xAA55

@@ -58,3 +58,20 @@ November 28, 2026
 - Added CP437 character codes for non-ASCII characters, including °, ¨, £, µ, and §.
 - Worked on Shift-dependent character mappings and keyboard layout consistency.
 - Continued debugging and refining the keyboard scancode table.
+
+December 11, 2026
+Bootloader — Kernel Loading Improvements
+Changes made
+- Added an EDD (Extended Disk Drive) compatibility check.
+- Introduced a DAP (Disk Address Packet) for LBA disk reads.
+- Replaced CHS disk reading (AH = 0x02) with LBA reading (AH = 0x42).
+- Preserved the BIOS boot drive number (DL).
+- Added an error message in case of disk read failure.
+Tests performed
+- Rebuilt the project using make clean && make.
+- Successfully launched Doors using QEMU (make run).
+- Verified that the OS boots correctly after the changes.
+Result: All performed tests passed successfully.
+Next steps
+- Verify that the A20 line is actually enabled after initialization.
+- Gradually improve the protected-mode transition.
