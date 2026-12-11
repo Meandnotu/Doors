@@ -17,10 +17,43 @@ start:
 .boucle:
     lodsb
     cmp al, 0
-    je charger_disque      ; une fois "Hello World" affiché, on va charger plus de secteurs
+    je verifier_edd     ; Une fois le message affiché, on vérifie la prise en charge d'EDD
     mov ah, 0x0E
     int 0x10
     jmp .boucle
+
+verifier_edd:
+    mov ah, 0x41
+    mov bx, 0x55AA
+    int 0x13
+    jc erreur_edd
+
+    cmp bx, 0xAA55
+    jne erreur_edd
+
+    test cx, 1
+    jz erreur_edd
+
+    jmp charger_disque
+
+erreur_edd:
+    mov si, message_edd
+    call afficher
+    jmp $
+
+afficher:
+    lodsb
+    test al, al
+    jz .fin
+
+    mov ah, 0x0E
+    int 0x10
+    jmp afficher
+
+.fin:
+    ret
+
+message_edd: db "EDD non disponible", 0
 
 charger_disque:
     mov bx, 0

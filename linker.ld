@@ -1,3 +1,4 @@
+
 ENTRY(_start)
 
 SECTIONS
@@ -19,9 +20,15 @@ SECTIONS
         *(.data*)
     }
 
-    .bss :
+    .bss (NOLOAD) :
     {
+        . = ALIGN(16);
+        __bss_start = .;
+
         *(COMMON)
         *(.bss*)
+
+        . = ALIGN(16);
+        __bss_end = .;
     }
 }
