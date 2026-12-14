@@ -11,7 +11,8 @@ start:
     mov sp, 0x7C00
     cld
 
-    push dx                ; on sauvegarde dl (numéro de disque, donné par le BIOS) pour plus tard
+    mov [boot_drive], dl
+    push dx
     mov si, message
 
 .boucle:
@@ -23,6 +24,7 @@ start:
     jmp .boucle
 
 verifier_edd:
+    mov dl, [boot_drive]
     mov ah, 0x41
     mov bx, 0x55AA
     int 0x13
@@ -56,14 +58,30 @@ afficher:
 message_edd: db "EDD non disponible", 0
 
 charger_disque:
-    pop dx                 ; Récupération du numéro de disque BIOS
+    pop dx
+    mov byte [tentatives], 3
 
-    mov si, dap            ; Adresse du paquet DAP
-    mov ah, 0x42           ; Fonction BIOS : lecture LBA
-    int 0x13               ; Lecture du disque
+.lire:
+    mov dl, [boot_drive]
 
-    jc erreur_disque       ; Erreur si la lecture échoue
-    jmp bascule
+    ; Restaurer le nombre de secteurs à lire
+    mov word [dap+2], 20
+
+    mov si, dap
+    mov ah, 0x42
+    int 0x13
+
+    jnc bascule
+
+    ; Échec : réinitialiser le lecteur
+    xor ah, ah
+    mov dl, [boot_drive]
+    int 0x13
+
+    dec byte [tentatives]
+    jnz .lire
+
+    jmp erreur_disque
 
 erreur_disque:
     mov si, message_erreur
@@ -88,17 +106,73 @@ bascule:
     mov al, 0xDF
     out 0x60, al
 
+        ; Vérification de la ligne A20
+    push ax
+    push bx
+    push si
+    push di
+    push ds
+    push es
+
+    xor ax, ax
+    mov ds, ax
+
+    mov ax, 0xFFFF
+    mov es, ax
+
+    mov si, 0x0500
+    mov di, 0x0510
+
+    ; Sauvegarde des valeurs originales
+    mov al, [ds:si]
+    mov bl, al
+
+    mov al, [es:di]
+    mov bh, al
+
+    ; Test d'indépendance des deux adresses
+    mov byte [ds:si], 0x00
+    mov byte [es:di], 0xFF
+
+    cmp byte [ds:si], 0x00
+
+    ; Restauration de la mémoire
+    mov [ds:si], bl
+    mov [es:di], bh
+
+    pop es
+    pop ds
+    pop di
+    pop si
+    pop bx
+    pop ax
+
+        jne erreur_a20
+
+    mov si, message_a20_ok
+    call afficher
+    jmp continuer
+
+erreur_a20:
+    mov si, message_a20_erreur
+    call afficher
+    jmp $
+
+continuer:
     lgdt [gdt_descriptor]
     mov eax, cr0
     or eax, 0x1
     mov cr0, eax
     jmp 0x08:protected_mode_start
 
+
 [BITS 32]
 protected_mode_start:
     mov ax, 0x10
     mov ds, ax
     mov es, ax
+    mov fs, ax
+    mov gs, ax
     mov ss, ax
     jmp 0x7E00
 
@@ -132,6 +206,11 @@ gdt_descriptor:
 
 message: db "Hello World", 0
 message_erreur: db "Erreur lors de la lecture du disque", 0
+message_a20_ok: db "A20 active", 0
+message_a20_erreur: db "Erreur A20", 0
+
+boot_drive: db 0
+tentatives: db 0
 
 align 4
 dap:
