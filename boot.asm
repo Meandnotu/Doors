@@ -73,6 +73,8 @@ charger_disque:
 
     jnc bascule
 
+    mov [erreur_bios], ah
+
     ; Échec : réinitialiser le lecteur
     xor ah, ah
     mov dl, [boot_drive]
@@ -211,6 +213,7 @@ message_a20_erreur: db "Erreur A20", 0
 
 boot_drive: db 0
 tentatives: db 0
+erreur_bios: db 0
 
 align 4
 dap:
