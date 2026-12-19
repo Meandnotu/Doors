@@ -11,9 +11,9 @@
     11 0000000D BC007C                      mov sp, 0x7C00
     12 00000010 FC                          cld
     13                                  
-    14 00000011 8816[8401]                  mov [boot_drive], dl
+    14 00000011 8816[A001]                  mov [boot_drive], dl
     15 00000015 52                          push dx
-    16 00000016 BE[3E01]                    mov si, message
+    16 00000016 BE[5B01]                    mov si, message
     17                                  
     18                                  .boucle:
     19 00000019 AC                          lodsb
@@ -24,7 +24,7 @@
     24 00000022 EBF5                        jmp .boucle
     25                                  
     26                                  verifier_edd:
-    27 00000024 8A16[8401]                  mov dl, [boot_drive]
+    27 00000024 8A16[A001]                  mov dl, [boot_drive]
     28 00000028 B441                        mov ah, 0x41
     29 0000002A BBAA55                      mov bx, 0x55AA
     30 0000002D CD13                        int 0x13
@@ -36,10 +36,10 @@
     36 00000037 F7C10100                    test cx, 1
     37 0000003B 7402                        jz erreur_edd
     38                                  
-    39 0000003D EB27                        jmp charger_disque
+    39 0000003D EB44                        jmp charger_disque
     40                                  
     41                                  erreur_edd:
-    42 0000003F BE[5300]                    mov si, message_edd
+    42 0000003F BE[7000]                    mov si, message_edd
     43 00000042 E80200                      call afficher
     44 00000045 EBFE                        jmp $
     45                                  
@@ -55,182 +55,205 @@
     55                                  .fin:
     56 00000052 C3                          ret
     57                                  
-    58 00000053 454444206E6F6E2064-     message_edd: db "EDD non disponible", 0
-    58 0000005C 6973706F6E69626C65-
-    58 00000065 00                 
-    59                                  
-    60                                  charger_disque:
-    61 00000066 5A                          pop dx
-    62 00000067 C606[8501]03                mov byte [tentatives], 3
-    63                                  
-    64                                  .lire:
-    65 0000006C 8A16[8401]                  mov dl, [boot_drive]
-    66                                  
-    67                                      ; Restaurer le nombre de secteurs à lire
-    68 00000070 C706[8A01]1400              mov word [dap+2], 20
+    58                                  afficher_hex:
+    59 00000053 50                          push ax
+    60 00000054 53                          push bx
+    61                                  
+    62 00000055 88C3                        mov bl, al
+    63 00000057 C0E804                      shr al, 4
+    64 0000005A E80A00                      call afficher_chiffre
+    65                                  
+    66 0000005D 88D8                        mov al, bl
+    67 0000005F 240F                        and al, 0x0F
+    68 00000061 E80300                      call afficher_chiffre
     69                                  
-    70 00000076 BE[8801]                    mov si, dap
-    71 00000079 B442                        mov ah, 0x42
-    72 0000007B CD13                        int 0x13
+    70 00000064 5B                          pop bx
+    71 00000065 58                          pop ax
+    72 00000066 C3                          ret
     73                                  
-    74 0000007D 731C                        jnc bascule
-    75                                  
-    76 0000007F 8826[8601]                  mov [erreur_bios], ah
-    77                                  
-    78                                      ; Échec : réinitialiser le lecteur
-    79 00000083 30E4                        xor ah, ah
-    80 00000085 8A16[8401]                  mov dl, [boot_drive]
-    81 00000089 CD13                        int 0x13
+    74                                  afficher_chiffre:
+    75 00000067 BB[9001]                    mov bx, hex_table
+    76 0000006A D7                          xlat
+    77 0000006B B40E                        mov ah, 0x0E
+    78 0000006D CD10                        int 0x10
+    79 0000006F C3                          ret
+    80                                  
+    81 00000070 454444206E6F6E2064-     message_edd: db "EDD non disponible", 0
+    81 00000079 6973706F6E69626C65-
+    81 00000082 00                 
     82                                  
-    83 0000008B FE0E[8501]                  dec byte [tentatives]
-    84 0000008F 75DB                        jnz .lire
-    85                                  
-    86 00000091 EB00                        jmp erreur_disque
-    87                                  
-    88                                  erreur_disque:
-    89 00000093 BE[4A01]                    mov si, message_erreur
-    90 00000096 E8AEFF                      call afficher
-    91 00000099 EBFE                        jmp $                  ; boucle infinie : le programme s'arrête là
+    83                                  charger_disque:
+    84 00000083 5A                          pop dx
+    85 00000084 C606[A101]03                mov byte [tentatives], 3
+    86                                  
+    87                                  .lire:
+    88 00000089 8A16[A001]                  mov dl, [boot_drive]
+    89                                  
+    90                                      ; Restaurer le nombre de secteurs à lire
+    91 0000008D C706[A601]1400              mov word [dap+2], 20
     92                                  
-    93                                  bascule:
-    94 0000009B FA                          cli
-    95                                  
-    96                                      ; Activation de la ligne A20
-    97                                      .attente1:
-    98 0000009C E464                        in al, 0x64
-    99 0000009E A802                        test al, 2
-   100 000000A0 75FA                        jnz .attente1          ; attend que le contrôleur soit prêt (bit 1 = 0)
-   101 000000A2 B0D1                        mov al, 0xD1
-   102 000000A4 E664                        out 0x64, al
-   103                                  
-   104                                      .attente2:
-   105 000000A6 E464                        in al, 0x64
-   106 000000A8 A802                        test al, 2
-   107 000000AA 75FA                        jnz .attente2 
-   108 000000AC B0DF                        mov al, 0xDF
-   109 000000AE E660                        out 0x60, al
+    93 00000093 BE[A401]                    mov si, dap
+    94 00000096 B442                        mov ah, 0x42
+    95 00000098 CD13                        int 0x13
+    96                                  
+    97 0000009A 731C                        jnc bascule
+    98                                  
+    99 0000009C 8826[A201]                  mov [erreur_bios], ah
+   100                                  
+   101                                      ; Échec : réinitialiser le lecteur
+   102 000000A0 30E4                        xor ah, ah
+   103 000000A2 8A16[A001]                  mov dl, [boot_drive]
+   104 000000A6 CD13                        int 0x13
+   105                                  
+   106 000000A8 FE0E[A101]                  dec byte [tentatives]
+   107 000000AC 75DB                        jnz .lire
+   108                                  
+   109 000000AE EB00                        jmp erreur_disque
    110                                  
-   111                                          ; Vérification de la ligne A20
-   112 000000B0 50                          push ax
-   113 000000B1 53                          push bx
-   114 000000B2 56                          push si
-   115 000000B3 57                          push di
-   116 000000B4 1E                          push ds
-   117 000000B5 06                          push es
+   111                                  erreur_disque:
+   112 000000B0 BE[6701]                    mov si, message_erreur
+   113 000000B3 E891FF                      call afficher
+   114 000000B6 EBFE                        jmp $                  ; boucle infinie : le programme s'arrête là
+   115                                  
+   116                                  bascule:
+   117 000000B8 FA                          cli
    118                                  
-   119 000000B6 31C0                        xor ax, ax
-   120 000000B8 8ED8                        mov ds, ax
-   121                                  
-   122 000000BA B8FFFF                      mov ax, 0xFFFF
-   123 000000BD 8EC0                        mov es, ax
-   124                                  
-   125 000000BF BE0005                      mov si, 0x0500
-   126 000000C2 BF1005                      mov di, 0x0510
-   127                                  
-   128                                      ; Sauvegarde des valeurs originales
-   129 000000C5 3E8A04                      mov al, [ds:si]
-   130 000000C8 88C3                        mov bl, al
-   131                                  
-   132 000000CA 268A05                      mov al, [es:di]
-   133 000000CD 88C7                        mov bh, al
-   134                                  
-   135                                      ; Test d'indépendance des deux adresses
-   136 000000CF 3EC60400                    mov byte [ds:si], 0x00
-   137 000000D3 26C605FF                    mov byte [es:di], 0xFF
-   138                                  
-   139 000000D7 3E803C00                    cmp byte [ds:si], 0x00
-   140                                  
-   141                                      ; Restauration de la mémoire
-   142 000000DB 3E881C                      mov [ds:si], bl
-   143 000000DE 26883D                      mov [es:di], bh
+   119                                      ; Activation de la ligne A20
+   120                                      .attente1:
+   121 000000B9 E464                        in al, 0x64
+   122 000000BB A802                        test al, 2
+   123 000000BD 75FA                        jnz .attente1          ; attend que le contrôleur soit prêt (bit 1 = 0)
+   124 000000BF B0D1                        mov al, 0xD1
+   125 000000C1 E664                        out 0x64, al
+   126                                  
+   127                                      .attente2:
+   128 000000C3 E464                        in al, 0x64
+   129 000000C5 A802                        test al, 2
+   130 000000C7 75FA                        jnz .attente2 
+   131 000000C9 B0DF                        mov al, 0xDF
+   132 000000CB E660                        out 0x60, al
+   133                                  
+   134                                          ; Vérification de la ligne A20
+   135 000000CD 50                          push ax
+   136 000000CE 53                          push bx
+   137 000000CF 56                          push si
+   138 000000D0 57                          push di
+   139 000000D1 1E                          push ds
+   140 000000D2 06                          push es
+   141                                  
+   142 000000D3 31C0                        xor ax, ax
+   143 000000D5 8ED8                        mov ds, ax
    144                                  
-   145 000000E1 07                          pop es
-   146 000000E2 1F                          pop ds
-   147 000000E3 5F                          pop di
-   148 000000E4 5E                          pop si
-   149 000000E5 5B                          pop bx
-   150 000000E6 58                          pop ax
-   151                                  
-   152 000000E7 7508                            jne erreur_a20
-   153                                  
-   154 000000E9 BE[6E01]                    mov si, message_a20_ok
-   155 000000EC E858FF                      call afficher
-   156 000000EF EB08                        jmp continuer
+   145 000000D7 B8FFFF                      mov ax, 0xFFFF
+   146 000000DA 8EC0                        mov es, ax
+   147                                  
+   148 000000DC BE0005                      mov si, 0x0500
+   149 000000DF BF1005                      mov di, 0x0510
+   150                                  
+   151                                      ; Sauvegarde des valeurs originales
+   152 000000E2 3E8A04                      mov al, [ds:si]
+   153 000000E5 88C3                        mov bl, al
+   154                                  
+   155 000000E7 268A05                      mov al, [es:di]
+   156 000000EA 88C7                        mov bh, al
    157                                  
-   158                                  erreur_a20:
-   159 000000F1 BE[7901]                    mov si, message_a20_erreur
-   160 000000F4 E850FF                      call afficher
-   161 000000F7 EBFE                        jmp $
-   162                                  
-   163                                  continuer:
-   164 000000F9 0F0116[3801]                lgdt [gdt_descriptor]
-   165 000000FE 0F20C0                      mov eax, cr0
-   166 00000101 6683C801                    or eax, 0x1
-   167 00000105 0F22C0                      mov cr0, eax
-   168 00000108 EA[0D01]0800                jmp 0x08:protected_mode_start
-   169                                  
-   170                                  
-   171                                  [BITS 32]
-   172                                  protected_mode_start:
-   173 0000010D 66B81000                    mov ax, 0x10
-   174 00000111 8ED8                        mov ds, ax
-   175 00000113 8EC0                        mov es, ax
-   176 00000115 8EE0                        mov fs, ax
-   177 00000117 8EE8                        mov gs, ax
-   178 00000119 8ED0                        mov ss, ax
-   179 0000011B E9(007E0000)                jmp 0x7E00
+   158                                      ; Test d'indépendance des deux adresses
+   159 000000EC 3EC60400                    mov byte [ds:si], 0x00
+   160 000000F0 26C605FF                    mov byte [es:di], 0xFF
+   161                                  
+   162 000000F4 3E803C00                    cmp byte [ds:si], 0x00
+   163                                  
+   164                                      ; Restauration de la mémoire
+   165 000000F8 3E881C                      mov [ds:si], bl
+   166 000000FB 26883D                      mov [es:di], bh
+   167                                  
+   168 000000FE 07                          pop es
+   169 000000FF 1F                          pop ds
+   170 00000100 5F                          pop di
+   171 00000101 5E                          pop si
+   172 00000102 5B                          pop bx
+   173 00000103 58                          pop ax
+   174                                  
+   175 00000104 7508                            jne erreur_a20
+   176                                  
+   177 00000106 BE[7A01]                    mov si, message_a20_ok
+   178 00000109 E83BFF                      call afficher
+   179 0000010C EB08                        jmp continuer
    180                                  
-   181                                  
-   182                                  gdt_start:
-   183                                  
-   184                                  ; Descripteur nul (obligatoire)
-   185 00000120 00000000                    dd 0x0
-   186 00000124 00000000                    dd 0x0
-   187                                  
-   188                                  ; Descripteur de code
-   189 00000128 FFFF                        dw 0xFFFF       ; Limite (bits 0-15)
-   190 0000012A 0000                        dw 0x0          ; Base (bits 0-15)
-   191 0000012C 00                          db 0x0          ; Base (bits 16-23)
-   192 0000012D 9A                          db 0x9A         ; Access byte (code)
-   193 0000012E CF                          db 0xCF         ; Flags + Limite (bits 16-19)
-   194 0000012F 00                          db 0x0          ; Base (bits 24-31)
-   195                                  
-   196                                  ; Descripteur de données
-   197 00000130 FFFF                        dw 0xFFFF       ; Limite (bits 0-15)
-   198 00000132 0000                        dw 0x0          ; Base (bits 0-15)
-   199 00000134 00                          db 0x0          ; Base (bits 16-23)
-   200 00000135 92                          db 0x92         ; Access byte (données)
-   201 00000136 CF                          db 0xCF         ; Flags + Limite (bits 16-19)
-   202 00000137 00                          db 0x0          ; Base (bits 24-31)
-   203                                  gdt_end:
+   181                                  erreur_a20:
+   182 0000010E BE[8501]                    mov si, message_a20_erreur
+   183 00000111 E833FF                      call afficher
+   184 00000114 EBFE                        jmp $
+   185                                  
+   186                                  continuer:
+   187 00000116 0F0116[5501]                lgdt [gdt_descriptor]
+   188 0000011B 0F20C0                      mov eax, cr0
+   189 0000011E 6683C801                    or eax, 0x1
+   190 00000122 0F22C0                      mov cr0, eax
+   191 00000125 EA[2A01]0800                jmp 0x08:protected_mode_start
+   192                                  
+   193                                  
+   194                                  [BITS 32]
+   195                                  protected_mode_start:
+   196 0000012A 66B81000                    mov ax, 0x10
+   197 0000012E 8ED8                        mov ds, ax
+   198 00000130 8EC0                        mov es, ax
+   199 00000132 8EE0                        mov fs, ax
+   200 00000134 8EE8                        mov gs, ax
+   201 00000136 8ED0                        mov ss, ax
+   202 00000138 E9(007E0000)                jmp 0x7E00
+   203                                  
    204                                  
-   205                                  gdt_descriptor:
-   206 00000138 1700                        dw gdt_end - gdt_start - 1
-   207 0000013A [20010000]                  dd gdt_start
-   208                                  
-   209 0000013E 48656C6C6F20576F72-     message: db "Hello World", 0
-   209 00000147 6C6400             
-   210 0000014A 457272657572206C6F-     message_erreur: db "Erreur lors de la lecture du disque", 0
-   210 00000153 7273206465206C6120-
-   210 0000015C 6C6563747572652064-
-   210 00000165 752064697371756500 
-   211 0000016E 413230206163746976-     message_a20_ok: db "A20 active", 0
-   211 00000177 6500               
-   212 00000179 457272657572204132-     message_a20_erreur: db "Erreur A20", 0
-   212 00000182 3000               
-   213                                  
-   214 00000184 00                      boot_drive: db 0
-   215 00000185 00                      tentatives: db 0
-   216 00000186 00                      erreur_bios: db 0
-   217                                  
-   218 00000187 90                      align 4
-   219                                  dap:
-   220 00000188 10                          db 0x10             ; Taille du paquet (16 octets)
-   221 00000189 00                          db 0x00             ; Réservé
-   222 0000018A 1400                        dw 20               ; Nombre de secteurs à lire
-   223 0000018C 007E                        dw 0x7E00           ; Offset de destination
-   224 0000018E 0000                        dw 0x0000           ; Segment de destination
-   225 00000190 0100000000000000            dq 1                ; LBA de départ
-   226                                  
-   227 00000198 00<rep 66h>             times 510-($-$$) db 0
-   228 000001FE 55AA                    dw 0xAA55
+   205                                  gdt_start:
+   206                                  
+   207                                  ; Descripteur nul (obligatoire)
+   208 0000013D 00000000                    dd 0x0
+   209 00000141 00000000                    dd 0x0
+   210                                  
+   211                                  ; Descripteur de code
+   212 00000145 FFFF                        dw 0xFFFF       ; Limite (bits 0-15)
+   213 00000147 0000                        dw 0x0          ; Base (bits 0-15)
+   214 00000149 00                          db 0x0          ; Base (bits 16-23)
+   215 0000014A 9A                          db 0x9A         ; Access byte (code)
+   216 0000014B CF                          db 0xCF         ; Flags + Limite (bits 16-19)
+   217 0000014C 00                          db 0x0          ; Base (bits 24-31)
+   218                                  
+   219                                  ; Descripteur de données
+   220 0000014D FFFF                        dw 0xFFFF       ; Limite (bits 0-15)
+   221 0000014F 0000                        dw 0x0          ; Base (bits 0-15)
+   222 00000151 00                          db 0x0          ; Base (bits 16-23)
+   223 00000152 92                          db 0x92         ; Access byte (données)
+   224 00000153 CF                          db 0xCF         ; Flags + Limite (bits 16-19)
+   225 00000154 00                          db 0x0          ; Base (bits 24-31)
+   226                                  gdt_end:
+   227                                  
+   228                                  gdt_descriptor:
+   229 00000155 1700                        dw gdt_end - gdt_start - 1
+   230 00000157 [3D010000]                  dd gdt_start
+   231                                  
+   232 0000015B 48656C6C6F20576F72-     message: db "Hello World", 0
+   232 00000164 6C6400             
+   233 00000167 457272657572206469-     message_erreur: db "Erreur disque : 0x", 0
+   233 00000170 73717565203A203078-
+   233 00000179 00                 
+   234 0000017A 413230206163746976-     message_a20_ok: db "A20 active", 0
+   234 00000183 6500               
+   235 00000185 457272657572204132-     message_a20_erreur: db "Erreur A20", 0
+   235 0000018E 3000               
+   236 00000190 303132333435363738-     hex_table: db "0123456789ABCDEF"
+   236 00000199 39414243444546     
+   237 000001A0 00                      boot_drive: db 0
+   238 000001A1 00                      tentatives: db 0
+   239 000001A2 00                      erreur_bios: db 0
+   240                                  
+   241 000001A3 90                      align 4
+   242                                  dap:
+   243 000001A4 10                          db 0x10             ; Taille du paquet (16 octets)
+   244 000001A5 00                          db 0x00             ; Réservé
+   245 000001A6 1400                        dw 20               ; Nombre de secteurs à lire
+   246 000001A8 007E                        dw 0x7E00           ; Offset de destination
+   247 000001AA 0000                        dw 0x0000           ; Segment de destination
+   248 000001AC 0100000000000000            dq 1                ; LBA de départ
+   249                                  
+   250 000001B4 00<rep 4Ah>             times 510-($-$$) db 0
+   251 000001FE 55AA                    dw 0xAA55

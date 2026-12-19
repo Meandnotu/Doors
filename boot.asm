@@ -55,6 +55,29 @@ afficher:
 .fin:
     ret
 
+afficher_hex:
+    push ax
+    push bx
+
+    mov bl, al
+    shr al, 4
+    call afficher_chiffre
+
+    mov al, bl
+    and al, 0x0F
+    call afficher_chiffre
+
+    pop bx
+    pop ax
+    ret
+
+afficher_chiffre:
+    mov bx, hex_table
+    xlat
+    mov ah, 0x0E
+    int 0x10
+    ret
+
 message_edd: db "EDD non disponible", 0
 
 charger_disque:
@@ -207,10 +230,10 @@ gdt_descriptor:
     dd gdt_start
 
 message: db "Hello World", 0
-message_erreur: db "Erreur lors de la lecture du disque", 0
+message_erreur: db "Erreur disque : 0x", 0
 message_a20_ok: db "A20 active", 0
 message_a20_erreur: db "Erreur A20", 0
-
+hex_table: db "0123456789ABCDEF"
 boot_drive: db 0
 tentatives: db 0
 erreur_bios: db 0
