@@ -12,16 +12,8 @@ start:
     cld
 
     mov [boot_drive], dl
-    push dx
-    mov si, message
-
-.boucle:
-    lodsb
-    cmp al, 0
-    je verifier_edd     ; Une fois le message affiché, on vérifie la prise en charge d'EDD
-    mov ah, 0x0E
-    int 0x10
-    jmp .boucle
+    
+    jmp verifier_edd
 
 verifier_edd:
     mov dl, [boot_drive]
@@ -47,9 +39,11 @@ afficher:
     lodsb
     test al, al
     jz .fin
-
+    
+    mov bh, 0
     mov ah, 0x0E
     int 0x10
+
     jmp afficher
 
 .fin:
@@ -72,10 +66,17 @@ afficher_hex:
     ret
 
 afficher_chiffre:
+    push ax
+    push bx
+
     mov bx, hex_table
     xlat
     mov ah, 0x0E
+    mov bx, 0x0000
     int 0x10
+
+    pop bx
+    pop ax
     ret
 
 message_edd: db "EDD non disponible", 0
@@ -111,6 +112,10 @@ charger_disque:
 erreur_disque:
     mov si, message_erreur
     call afficher
+
+    mov al, [erreur_bios]
+    call afficher_hex
+
     jmp $                  ; boucle infinie : le programme s'arrête là
 
 bascule:
@@ -229,7 +234,7 @@ gdt_descriptor:
     dw gdt_end - gdt_start - 1
     dd gdt_start
 
-message: db "Hello World", 0
+;message: db " ", 0
 message_erreur: db "Erreur disque : 0x", 0
 message_a20_ok: db "A20 active", 0
 message_a20_erreur: db "Erreur A20", 0
